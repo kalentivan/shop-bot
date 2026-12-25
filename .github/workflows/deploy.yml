@@ -1,0 +1,27 @@
+name: CI/CD
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: shop-bot-deploy
+  cancel-in-progress: false
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+      - run: uv run ruff check .
+      - run: uv run python -m pytest
+  deploy:
+    needs: ci
+    runs-on: [self-hosted, linux, x64, shop-bot]
+    steps:
+      - uses: actions/checkout@v4
+      - run: test -s /home/ivan/shop-bot/.env
+      - run: docker compose -p shop-bot up -d --build --remove-orphans
+      - run: docker compose -p shop-bot ps
