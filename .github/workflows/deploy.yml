@@ -1,4 +1,4 @@
-name: CI/CD
+name: CI
 on:
   push:
     branches: [main]
@@ -17,11 +17,3 @@ jobs:
       - run: uv sync
       - run: uv run ruff check .
       - run: uv run python -m pytest
-  deploy:
-    needs: ci
-    runs-on: [self-hosted, linux, x64, shop-bot]
-    steps:
-      - uses: actions/checkout@v4
-      - run: test -s /home/ivan/shop-bot/.env
-      - run: docker compose -p shop-bot up -d --build --remove-orphans
-      - run: docker compose -p shop-bot ps
