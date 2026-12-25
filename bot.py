@@ -4,6 +4,7 @@ import os
 
 from aiogram import Bot, Dispatcher, Router
 from aiogram.types import Message
+from dotenv import load_dotenv
 
 router = Router()
 
@@ -14,6 +15,7 @@ async def greet(message: Message) -> None:
 
 
 async def main() -> None:
+    load_dotenv()
     logging.basicConfig(level=logging.INFO)
     dp = Dispatcher()
     dp.include_router(router)
